@@ -1,0 +1,236 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1.8cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{hyperref}
+\captionsetup[table]{font=small,labelfont=bf}
+\renewcommand{\thetable}{S\arabic{table}}
+\setcounter{table}{0}
+
+\newcommand{\supplementarycover}{%
+\begin{titlepage}
+\setlength{\parindent}{0pt}
+\vspace*{0.2cm}
+
+{\small\bfseries Supplementary Information}
+
+\vspace{0.9cm}
+
+{\LARGE\bfseries
+Feasibility- and Adaptation-Enhanced Alpha Evolution for Constrained UAV
+Path Planning in Complex Low-Altitude Environments\par}
+
+\vspace{0.9cm}
+
+{\large Zelin Zhao\textsuperscript{1} and Fanwei Meng\textsuperscript{2,*}\par}
+
+\vspace{0.8cm}
+
+{\small
+\textsuperscript{1}College of Information Science and Engineering,
+Northeastern University, Shenyang, 110819, Liaoning Province, China\par
+\vspace{0.35em}
+\textsuperscript{2}School of Control Engineering, Northeastern University at
+Qinhuangdao, Qinhuangdao, 066004, Hebei Province, China\par
+}
+
+\vspace{0.8cm}
+
+{\small
+\textbf{*Corresponding author:} Fanwei Meng,
+\href{mailto:mengfanwei@neuq.edu.cn}{\texttt{mengfanwei@neuq.edu.cn}}\par
+}
+
+\vspace{0.8cm}
+
+\rule{\textwidth}{0.4pt}
+
+\vspace{0.45cm}
+
+{\small\bfseries Journal\par}
+\vspace{0.2cm}
+{\small Applied Intelligence\par}
+
+\vfill
+
+\rule{\textwidth}{0.4pt}
+
+\end{titlepage}
+\setcounter{page}{2}
+}
+
+\begin{document}
+
+\supplementarycover
+
+\section*{S1 Complete CEC2017 Results}
+
+To keep the main manuscript concise while preserving result completeness, Supplementary Table S1 reports the complete statistical results for all 29 analyzed CEC2017 functions. Supplementary 
+Table S2 provides the corresponding Wilcoxon test results.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{longtable}{@{}
+>{\centering\arraybackslash}p{1.30cm}
+>{\centering\arraybackslash}p{1.40cm}
+*{6}{>{\centering\arraybackslash}p{1.48cm}}
+@{}}
+\caption{Complete results on the 29 CEC2017 test functions}
+\label{tab:s1_cec_full_results} \\
+\toprule
+Function & Statistic & AE & PSO & GWO & HHO & WOA & FAEAE \\
+\midrule
+\endfirsthead
+
+\multicolumn{8}{c}{Table \thetable\ (continued)} \\
+\toprule
+Function & Statistic & AE & PSO & GWO & HHO & WOA & FAEAE \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{8}{r}{Continued on next page} \\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+F1  & Mean & \(\bm{7.95\mathrm{e}6}\) & $8.78\mathrm{e}8$ & $1.28\mathrm{e}10$ & $1.33\mathrm{e}7$ & $2.21\mathrm{e}10$ & $9.29\mathrm{e}7$ \\
+    & Std  & \(\bm{7.45\mathrm{e}5}\) & $1.52\mathrm{e}9$ & $1.59\mathrm{e}9$ & $5.20\mathrm{e}6$ & $7.73\mathrm{e}9$ & $1.05\mathrm{e}7$ \\
+F3  & Mean & 316.55 & \textbf{300.00} & $9.14\mathrm{e}4$ & 7828.00 & $9.73\mathrm{e}4$ & 536.43 \\
+    & Std  & 2.04 & \(\bm{3.91\mathrm{e}{-12}}\) & 3458.70 & 2679.60 & $2.02\mathrm{e}4$ & 36.66 \\
+F4  & Mean & \textbf{485.98} & 750.08 & 1181.80 & 511.66 & 4976.90 & 505.44 \\
+    & Std  & 29.42 & 491.44 & 203.30 & 26.28 & 2382.00 & \textbf{24.00} \\
+F5  & Mean & 675.11 & 624.42 & 831.49 & 659.56 & 867.01 & \textbf{611.18} \\
+    & Std  & 26.39 & 33.51 & 24.52 & 32.50 & 41.27 & \textbf{13.63} \\
+F6  & Mean & 651.23 & 621.27 & 651.36 & 631.46 & 678.74 & \textbf{604.46} \\
+    & Std  & 6.96 & 10.29 & 7.81 & 8.40 & 10.32 & \textbf{0.78} \\
+F7  & Mean & 894.02 & \textbf{844.40} & 1085.00 & 909.81 & 1364.40 & 894.29 \\
+    & Std  & 23.68 & 37.80 & 28.18 & 36.04 & 67.07 & \textbf{10.97} \\
+F8  & Mean & 929.25 & 914.21 & 1031.90 & 940.14 & 1081.50 & \textbf{903.04} \\
+    & Std  & 17.73 & 25.42 & 22.55 & 22.10 & 40.01 & \textbf{11.57} \\
+F9  & Mean & 6530.30 & 2733.20 & 6478.20 & 2502.70 & 8477.20 & \textbf{927.46} \\
+    & Std  & 1316.70 & 1142.80 & 2231.00 & 790.49 & 1605.50 & \textbf{4.53} \\
+F10 & Mean & \textbf{4227.60} & 4797.30 & 7214.50 & 4692.40 & 7810.10 & 4527.80 \\
+    & Std  & 657.38 & 546.19 & 439.21 & 472.58 & 673.27 & \textbf{374.69} \\
+F11 & Mean & \textbf{1227.10} & 1259.20 & $1.07\mathrm{e}4$ & 1273.80 & 6503.60 & 1238.20 \\
+    & Std  & 39.76 & 81.03 & 234.25 & 44.58 & 1936.20 & \textbf{31.53} \\
+F12 & Mean & \(\bm{1.27\mathrm{e}5}\) & $1.73\mathrm{e}6$ & $3.48\mathrm{e}7$ & $5.24\mathrm{e}5$ & $1.09\mathrm{e}8$ & $1.35\mathrm{e}6$ \\
+    & Std  & \(\bm{4.85\mathrm{e}4}\) & $1.25\mathrm{e}6$ & $7.12\mathrm{e}6$ & $2.37\mathrm{e}5$ & $4.02\mathrm{e}7$ & $7.30\mathrm{e}5$ \\
+F13 & Mean & 657.77 & 640.98 & 1382.00 & \textbf{636.17} & 2134.20 & 643.31 \\
+    & Std  & 18.31 & 11.78 & 512.64 & \textbf{8.52} & 1201.50 & 11.99 \\
+F14 & Mean & \textbf{1134.60} & 1497.10 & 1861.20 & 1184.10 & 3263.20 & 1180.00 \\
+    & Std  & \textbf{71.21} & 544.35 & 168.44 & 85.79 & 1144.10 & 95.08 \\
+F15 & Mean & 1559.10 & \textbf{1509.50} & 2222.00 & 1571.80 & 4742.60 & 1534.00 \\
+    & Std  & 40.80 & \textbf{18.19} & 347.83 & 38.74 & 2808.80 & 25.12 \\
+F16 & Mean & 1780.10 & 1744.30 & 2018.60 & 1741.70 & 2205.20 & \textbf{1673.10} \\
+    & Std  & 13.20 & 22.36 & 40.72 & 19.90 & 48.80 & \textbf{11.59} \\
+F17 & Mean & 1703.40 & 1713.70 & 2324.30 & 1707.80 & 4307.70 & \textbf{1665.90} \\
+    & Std  & 17.40 & 31.66 & 456.64 & 15.89 & 2476.20 & \textbf{10.53} \\
+F18 & Mean & \textbf{1732.10} & 2631.50 & 5832.20 & 1773.90 & $1.51\mathrm{e}4$ & 1766.20 \\
+    & Std  & \textbf{22.09} & 3017.10 & 1755.40 & 53.37 & 3711.80 & 45.60 \\
+F19 & Mean & 1903.10 & 1932.30 & 2241.40 & \textbf{1901.00} & 2697.20 & 1907.00 \\
+    & Std  & 6.54 & 21.08 & 109.49 & \textbf{4.62} & 237.68 & 5.62 \\
+F20 & Mean & 2233.40 & 2210.00 & 2378.20 & 2213.80 & 2524.30 & \textbf{2187.70} \\
+    & Std  & 18.67 & 17.55 & 35.64 & 18.08 & 62.91 & \textbf{13.62} \\
+F21 & Mean & 2392.10 & 2350.40 & 2564.40 & 2369.90 & 2632.50 & \textbf{2336.70} \\
+    & Std  & 20.91 & 31.64 & 64.80 & 28.76 & 73.72 & \textbf{14.35} \\
+F22 & Mean & 2606.90 & 2607.80 & 2852.60 & \textbf{2589.50} & 2894.90 & 2596.40 \\
+    & Std  & 27.84 & 27.61 & 114.09 & \textbf{15.42} & 130.58 & 17.44 \\
+F23 & Mean & 2739.80 & 2712.60 & 2807.10 & 2697.90 & 2829.80 & \textbf{2685.80} \\
+    & Std  & 10.58 & 10.74 & \textbf{7.72} & 10.01 & 13.73 & 7.98 \\
+F24 & Mean & 2920.10 & 2905.60 & 3135.00 & 2891.80 & 3059.00 & \textbf{2876.70} \\
+    & Std  & 12.70 & 11.01 & 79.94 & 11.53 & 47.34 & \textbf{7.82} \\
+F25 & Mean & \textbf{2886.70} & 2908.90 & 3030.90 & 2887.30 & 2935.30 & 2889.40 \\
+    & Std  & \textbf{6.94} & 9.18 & 63.79 & 8.29 & 24.82 & 7.03 \\
+F26 & Mean & 3120.80 & 3095.90 & 3175.80 & 3081.90 & 3158.70 & \textbf{3064.00} \\
+    & Std  & 11.30 & 12.91 & \textbf{7.08} & 11.09 & 16.18 & 7.24 \\
+F27 & Mean & 3222.80 & 3161.50 & 3312.40 & 3168.50 & 3362.20 & \textbf{3145.20} \\
+    & Std  & 20.82 & 15.03 & 65.00 & 18.66 & 77.06 & \textbf{8.72} \\
+F28 & Mean & \textbf{3135.40} & 3195.80 & 3372.20 & 3140.20 & 3316.70 & 3139.80 \\
+    & Std  & 8.05 & 14.12 & 79.00 & 7.56 & 39.49 & \textbf{7.35} \\
+F29 & Mean & 3400.40 & 3362.40 & 3560.70 & 3360.10 & 3670.70 & \textbf{3329.10} \\
+    & Std  & 20.18 & 21.55 & 80.08 & 15.63 & 91.52 & \textbf{10.56} \\
+F30 & Mean & 9108.00 & \textbf{4471.30} & 9515.60 & 6695.00 & 8291.20 & 5912.00 \\
+    & Std  & 4603.90 & 3423.70 & \textbf{1859.60} & 2347.30 & 5376.70 & 4954.00 \\
+Average & Rank & 2.66 & 2.90 & 5.07 & 2.66 & 5.79 & \textbf{1.93} \\
+\end{longtable}
+\endgroup
+
+
+\vspace{0.8em}
+
+\begin{small}
+\setlength{\tabcolsep}{6pt}
+\begin{longtable}{@{}
+>{\centering\arraybackslash}p{4.2cm}
+>{\centering\arraybackslash}p{2.7cm}
+>{\centering\arraybackslash}p{2.2cm}
+>{\centering\arraybackslash}p{1.4cm}
+@{}}
+\caption{Wilcoxon test results of FAEAE against competing algorithms on CEC2017}
+\label{tab:s2_cec_wilcoxon}\\
+
+\toprule
+Comparison & NumFunctions & PValue & Result \\
+\midrule
+\endfirsthead
+
+\caption[]{Wilcoxon test results of FAEAE against competing algorithms on CEC2017 (continued)}\\
+\toprule
+Comparison & NumFunctions & PValue & Result \\
+\midrule
+\endhead
+
+\bottomrule
+\endlastfoot
+
+FAEAE vs AE  & 29 & 0.5377      & $\approx$ \\
+FAEAE vs PSO & 29 & 0.0076      & $+$ \\
+FAEAE vs GWO & 29 & 2.5631e-06  & $+$ \\
+FAEAE vs HHO & 29 & 0.3695      & $\approx$ \\
+FAEAE vs WOA & 29 & 2.5631e-06  & $+$ \\
+
+\end{longtable}
+\end{small}
+
+
+\section*{S3 Supplementary UAV Comparison under Unified Reference Initialization}
+
+To isolate the effect of reference-path initialization, an additional controlled UAV comparison experiment is conducted under unified reference-path initialization. Unlike the main comparison experiment, all algorithms use the same reference-path generation and initialization-guidance scheme in this supplementary setting. The purpose of this experiment is not to replace the main comparison but to examine the relative search performance of different algorithms after the initialization condition is unified.
+
+As shown in Supplementary Table S3, FAEAE achieves an average rank of 1.6667 under unified reference-path initialization. This result indicates that the performance improvement of FAEAE is not solely caused by reference-path initialization, but is also related to the coordinated effects of adaptive operator selection, constraint-aware local repair, and structured regeneration in the subsequent search process.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{llllllll}
+\caption{Supplementary UAV comparison results under unified reference initialization}
+\label{tab:s3_uav_fair_init}\\
+\toprule
+Scene & Statistic & AE & PSO & GWO & HHO & WOA & FAEAE \\
+\midrule
+Scene 1 & Mean & 291.69 & \textbf{283.74} & 329.45 & 314.94 & 392.45 & 302.15 \\
+        & Std  & 2.28 & 7.88 & 15.44 & 80.83 & 205.31 & \textbf{1.16} \\
+\midrule
+Scene 2 & Mean & 958.53 & 684.69 & 329.76 & 366.43 & 567.54 & \textbf{319.29} \\
+        & Std  & 807.77 & 563.41 & 19.40 & 88.44 & 464.98 & \textbf{6.99} \\
+\midrule
+Scene 3 & Mean & 373.50 & 531.48 & 375.15 & 606.38 & 642.82 & \textbf{330.17} \\
+        & Std  & 259.70 & 364.12 & 39.21 & 358.77 & 259.64 & \textbf{2.38} \\
+\midrule
+Average & Rank & 3.33 & 3.33 & 3.33 & 4.00 & 5.33 & \textbf{1.67} \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+
+\end{document}

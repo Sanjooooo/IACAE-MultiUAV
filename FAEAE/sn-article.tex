@@ -1,0 +1,931 @@
+\documentclass[pdflatex,sn-basic,Numbered,iicol]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
+
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{mathrsfs}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{manyfoot}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{bm}
+\usepackage{subcaption}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{placeins}
+
+%% as per the requirement new theorem styles can be included as shown below
+\theoremstyle{thmstyleone}%
+\newtheorem{theorem}{Theorem}%  meant for continuous numbers
+%%\newtheorem{theorem}{Theorem}[section]% meant for sectionwise numbers
+%% optional argument [theorem] produces theorem numbering sequence instead of independent numbers for Proposition
+\newtheorem{proposition}[theorem]{Proposition}% 
+%%\newtheorem{proposition}{Proposition}% to get separate numbers for theorem and proposition etc.
+
+\theoremstyle{thmstyletwo}%
+\newtheorem{example}{Example}%
+\newtheorem{remark}{Remark}%
+
+\theoremstyle{thmstylethree}%
+\newtheorem{definition}{Definition}%
+
+\raggedbottom
+%%\unnumbered% uncomment this for unnumbered level heads
+
+\begin{document}
+
+\title{Feasibility- and Adaptation-Enhanced Alpha Evolution for Constrained UAV Path Planning in Complex Low-Altitude Environments}
+
+%%=============================================================%%
+%% GivenName	-> \fnm{Joergen W.}
+%% Particle	-> \spfx{van der} -> surname prefix
+%% FamilyName	-> \sur{Ploeg}
+%% Suffix	-> \sfx{IV}
+%% \author*[1,2]{\fnm{Joergen W.} \spfx{van der} \sur{Ploeg} 
+%%  \sfx{IV}}\email{iauthor@gmail.com}
+%%=============================================================%%
+
+\author[1]{\fnm{Zelin} \sur{Zhao}}\email{zhaozelin@mails.neu.edu.cn}
+
+\author*[2]{\fnm{Fanwei} \sur{Meng}}\email{mengfanwei@neuq.edu.cn}
+
+% \author[2,3]{\fnm{Second} \sur{Author}}\email{iiauthor@gmail.com}
+% \equalcont{These authors contributed equally to this work.}
+
+% \author[1,2]{\fnm{Third} \sur{Author}}\email{iiiauthor@gmail.com}
+% \equalcont{These authors contributed equally to this work.}
+
+\affil[1]{\orgdiv{College of Information Science and Engineering}, \orgname{Northeastern University}, \orgaddress{\city{Shenyang}, \postcode{110819}, \state{Liaoning Province}, \country{China}}}
+
+\affil[2]{\orgdiv{School of Control Engineering}, \orgname{Northeastern University at Qinhuangdao}, \orgaddress{\city{Qinhuangdao}, \postcode{066004}, \state{Hebei Province}, \country{China}}}
+
+% \affil[3]{\orgdiv{Department}, \orgname{Organization}, \orgaddress{\street{Street}, \city{City}, \postcode{610101}, \state{State}, \country{Country}}}
+
+%%==================================%%
+%% Sample for unstructured abstract %%
+%%==================================%%
+
+\abstract{
+    Reliable unmanned aerial vehicle (UAV) path planning remains difficult in complex low-altitude environments due to blind initialization, stage-dependent search requirements, and local constraint violations. This paper formulates the task as a constrained continuous optimization problem and proposes FAEAE, a Feasibility- and Adaptation-enhanced Alpha Evolution method. Based on Alpha Evolution (AE), FAEAE combines reference-path initialization, upper-confidence-bound (UCB)-based adaptive operator selection, constraint-aware local repair, and stagnation-aware structured regeneration to guide initialization, adapt the search process, exploit near-feasible paths, and recover diversity under stagnation. Experimental results on benchmark functions and constrained UAV path-planning scenarios demonstrate that FAEAE improves feasible path formation, solution stability, and overall path quality while retaining competitive general optimization capability. Ablation analysis further verifies the complementary roles of the proposed enhancement modules. Overall, FAEAE provides a compact evolutionary framework for robust UAV path planning in complex low-altitude environments.
+}
+
+%%================================%%
+%% Sample for structured abstract %%
+%%================================%%
+
+% \abstract{\textbf{Purpose:} The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. The abstract must not include subheadings (unless expressly permitted in the journal's Instructions to Authors), equations or citations. As a guide the abstract should not exceed 200 words. Most journals do not set a hard limit however authors are advised to check the author instructions for the journal they are submitting to.
+% 
+% \textbf{Methods:} The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. The abstract must not include subheadings (unless expressly permitted in the journal's Instructions to Authors), equations or citations. As a guide the abstract should not exceed 200 words. Most journals do not set a hard limit however authors are advised to check the author instructions for the journal they are submitting to.
+% 
+% \textbf{Results:} The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. The abstract must not include subheadings (unless expressly permitted in the journal's Instructions to Authors), equations or citations. As a guide the abstract should not exceed 200 words. Most journals do not set a hard limit however authors are advised to check the author instructions for the journal they are submitting to.
+% 
+% \textbf{Conclusion:} The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. The abstract must not include subheadings (unless expressly permitted in the journal's Instructions to Authors), equations or citations. As a guide the abstract should not exceed 200 words. Most journals do not set a hard limit however authors are advised to check the author instructions for the journal they are submitting to.}
+
+\keywords{UAV path planning; complex low-altitude environments; metaheuristic optimization; Alpha Evolution; FAEAE
+}
+
+%%\pacs[JEL Classification]{D8, H51}
+
+%%\pacs[MSC Classification]{35A01, 65L10, 65L12, 65L20, 65L70}
+
+\maketitle
+
+\section{Introduction}\label{sec1}
+
+In recent years, advances in UAV platforms, navigation and positioning, environmental perception, and autonomous control have promoted the use of unmanned aerial vehicles (UAVs) in inspection, disaster rescue, logistics delivery, and urban management. In these applications, path planning directly affects flight safety, mission efficiency, and operational cost~\cite{Debnath2024RemoteSensingReview,Jones2023EnvironmentComplexitySurvey}. Unlike path search in open or idealized environments, low-altitude UAV path planning is constrained by obstacles, no-fly zones, altitude limits, risk distribution, and trajectory smoothness. Gao and Pan reported that dense obstacles in urban ultra-low-altitude airspace can substantially compress feasible transit corridors~\cite{Gao2024ULAA}, while Tang et al. incorporated third-party risk into UAV path-cost modeling, showing that planning objectives should account for both geometric reachability and safety-related environmental costs~\cite{Tang2023RiskModeling}. Therefore, this task is more appropriately formulated as a constrained continuous optimization problem that jointly considers feasibility, constraint satisfaction, and path quality.
+
+Existing methods for UAV path planning can be broadly divided into graph-search, sampling-based, and optimization-based approaches. In graph-search planning, methods such as Dijkstra's algorithm and A* typically work on a discretized environment and obtain paths through heuristic search~\cite{Dijkstra1959,Hart1968AStar}. Sampling-based methods explore the configuration space by random sampling. PRM, RRT, and their optimal variants are representative examples. Kavraki et al. proposed PRM for high-dimensional path planning, LaValle introduced RRT for rapid search-space exploration, and Karaman and Frazzoli studied the asymptotic optimality of sampling-based planners~\cite{Kavraki1996PRM,LaValle1998RRT,Karaman2011RRTStar}. Artificial potential field methods provide classical local guidance. Khatib introduced this idea for real-time obstacle avoidance, while Koren and Borenstein discussed its limitations in complex environments~\cite{Khatib1986APF,Koren1991PFLimitations}. Despite their effectiveness, these methods can suffer from discretization error, inefficient sampling, weak adaptability to coupled constraints, and extra post-processing requirements in complex low-altitude planning tasks.
+
+Many recent studies treat UAV path planning as a constrained continuous optimization problem. Metaheuristic algorithms are then used to optimize path quality directly in the continuous search space~\cite{Agrawal2024MetaheuristicReview}. Phung and Ha proposed a spherical-vector-encoding-based particle swarm optimization method to improve path feasibility and safety~\cite{Phung2021SPSO}. Qu et al. combined a grey wolf optimizer with trajectory smoothing to improve flight-path quality and search stability~\cite{Qu2020HSGWOMSOS}. Freitas et al. integrated differential evolution with a three-dimensional curve representation for 3D path planning under smoothness and obstacle-avoidance constraints~\cite{Freitas2024DE3DNURBS}. Lyu et al. used a modified marine predator algorithm to improve planning performance. Tu et al. further enhanced UAV path planning through hybrid search with quasi-oppositional learning and differential evolution~\cite{Lyu2024MMPA,Tu2024DECMPA}. These studies show the potential of optimization-based planning. However, existing methods still do not fully coordinate initialization guidance, stage-wise adaptation, near-feasible solution exploitation, and stagnation recovery under sparse feasible regions and strong constraints.
+
+Complex low-altitude UAV path planning faces three main challenges. First, random or weakly guided initialization can make the early search inefficient, especially when feasible regions are narrow or sparse. Second, fixed operators and static parameters may not adapt well to the changing balance between exploration and exploitation. Third, some infeasible paths only have local constraint violations. If these paths are discarded directly, useful structural information may be lost, and mid-to-late-stage stagnation may become more severe~\cite{Lagaros2023ConstraintHandlingReview,Deb2000ConstraintHandling,Doerr2023StagnationFastMutation}.
+To address these challenges, this study uses Alpha Evolution (AE) as the search backbone. Gao and Zhang proposed AE to update candidate solutions with a unified alpha operator. Their method balances exploration and exploitation through adaptive base vectors, random step sizes, and adaptive step sizes~\cite{Gao2024AE}. Related studies also provide useful support for the proposed design. Auer et al. developed the upper-confidence-bound principle for balancing exploration and exploitation. Fialho et al. studied adaptive operator selection. Padhye et al. investigated feasibility-preserving constraint handling. Auger and Hansen introduced structured restart strategies for evolutionary search~\cite{Auer2002FiniteTimeBandit,Fialho2010AOS,Padhye2015FeasibilityPreserving,Auger2005IPOPCMAES}. These works support the design of adaptive search control, near-feasible path exploitation, and stagnation recovery in FAEAE.
+
+Based on the above analysis, this paper proposes FAEAE, a Feasibility- and Adaptation-enhanced Alpha Evolution method, for three-dimensional UAV path planning in complex low-altitude environments. FAEAE uses AE as the search backbone. It combines reference-path initialization, adaptive operator selection, constraint-aware local repair, and stagnation-aware structured regeneration. These mechanisms are designed to improve early search guidance, stage-wise adaptation, local constraint correction, and diversity recovery. The main contributions are as follows:
+
+\begin{enumerate}
+    \item This paper establishes a unified modeling framework for three-dimensional UAV path planning in complex low-altitude environments. The framework includes environmental constraints, path representation, feasibility assessment, and a composite objective function. It formulates the planning task as a constrained continuous optimization problem.
+
+    \item This paper proposes a feasibility- and adaptation-enhanced AE method for constrained UAV path planning. Reference-path initialization guides the early population toward sparse feasible regions. Adaptive operator selection adjusts the search behavior at different stages. Constraint-aware local repair reuses near-feasible paths through local correction. Stagnation-aware structured regeneration restores diversity when the search stagnates in the mid-to-late stage. These mechanisms work together within a unified AE framework, rather than acting as separate algorithmic additions.
+
+    \item The proposed method is evaluated through parameter sensitivity analysis, CEC2017 benchmark tests, UAV comparison experiments, and ablation experiments. The results show competitive general optimization performance and improved feasibility, path quality, and cross-scenario stability in complex UAV planning tasks.
+\end{enumerate}
+
+\section{Problem Formulation}\label{sec2}
+
+UAV path planning in complex low-altitude environments is formulated as a constrained continuous optimization problem. Given a start point and a goal point, the objective is to generate a feasible trajectory with low cost while satisfying obstacle, no-fly-zone, altitude, risk, and smoothness constraints. The formulation includes the scene space, path representation, constraint characterization, and composite objective function.
+
+\subsection{Scene, Path Representation, and Constraint Modeling}
+% ---------------------------------------------------------
+
+The UAV flight space is defined as a bounded three-dimensional region \(\Omega\subset\mathbb{R}^3\), where \(p=(x,y,z)\). Given the start point \(p_s=(x_s,y_s,z_s)\) and the goal point \(p_g=(x_g,y_g,z_g)\), the task is to find a continuous trajectory \(T=\{p(u)\mid u\in[0,1]\}\) connecting them.
+
+Let \(O=\{O_1,O_2,\ldots,O_{N_o}\}\) denote the obstacle set, where \(O_k\subset\Omega\) is the region occupied by the \(k\)-th obstacle. Let \(Z=\{Z_1,Z_2,\ldots,Z_{N_z}\}\) denote the no-fly-zone set, where \(Z_l\subset\Omega\) is the \(l\)-th no-fly zone. Given the allowable altitude range \(z_{\min}\le z\le z_{\max}\), the flyable space is defined as
+\begin{equation}
+\begin{aligned}
+\Omega_{\mathrm{free}}=\{p\in\Omega\mid{}&
+p\notin\cup_{k=1}^{N_o}O_k,\ 
+p\notin\cup_{l=1}^{N_z}Z_l,\\
+&z_{\min}\le z\le z_{\max}\}
+\end{aligned}
+\end{equation}
+A trajectory is spatially feasible if \(T\subseteq\Omega_{\mathrm{free}}\). Figure~\ref{fig:chap2_environment_model} illustrates the scene model.
+
+\begin{figure*}[!t]
+    \centering
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[
+            width=\linewidth,
+            height=5.2cm,
+            keepaspectratio,
+            trim=4 6 4 6,
+            clip
+        ]{Fig1a.pdf}
+        \caption{Scene illustration (3D view)}
+        \label{fig:scene1_3d}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[
+            width=\linewidth,
+            height=5.2cm,
+            keepaspectratio,
+            trim=4 6 4 6,
+            clip
+        ]{Fig1b.pdf}
+        \caption{Scene illustration (top view)}
+        \label{fig:scene1_top}
+    \end{subfigure}
+    \caption{Illustration of the UAV path-planning scene in a complex low-altitude environment}
+    \label{fig:chap2_environment_model}
+\end{figure*}
+
+A control-point-based encoding scheme is adopted to convert the planning task into continuous optimization. With \(p_s\) and \(p_g\) fixed, \(M\) intermediate control points are inserted, and a candidate path is represented as \(\mathcal{P}=\{p_s,q_1,\ldots,q_M,p_g\}\), where \(q_m=(x_m,y_m,z_m)\). The decision vector is
+\begin{equation}
+\begin{aligned}
+X={}&[x_1,y_1,z_1,x_2,y_2,z_2,\ldots,\\
+&x_M,y_M,z_M]^{\mathrm{T}}\in\mathbb{R}^{3M}
+\end{aligned}
+\end{equation}
+Decoding \(X\) gives the ordered control-point sequence
+\(V(X)=\{v_0,v_1,\ldots,v_{M+1}\}\), where \(v_0=p_s\), \(v_{M+1}=p_g\), and \(v_m=q_m\;(m=1,\ldots,M)\). A cubic B-spline is then used to interpolate the control points and generate the continuous trajectory
+\begin{equation}
+T(X)=\mathrm{Spline}\big(V(X)\big)
+\end{equation}
+
+Let \(\{p_i\}_{i=0}^{N_s+1}\) be the sampled trajectory points along \(T(X)\), where \(p_0=p_s\), \(p_{N_s+1}=p_g\), \(p_i=(x_i,y_i,z_i)\), and \(N_s\) is the number of intermediate sampled points. The direction vector of the \(i\)-th segment is \(d_i=p_{i+1}-p_i\), \(i=0,1,\ldots,N_s\). The turning angle at the \(i\)-th sampled point is defined as
+\begin{equation}
+\begin{aligned}
+\phi_i &=
+\arccos\left(
+\frac{d_{i-1}\cdot d_i}
+{\|d_{i-1}\|\,\|d_i\|}
+\right),\\
+&\quad i=1,2,\ldots,N_s
+\end{aligned}
+\end{equation}
+
+The decision vector is bounded during candidate generation, and a boundary-proximity term is used to discourage trajectories close to the horizontal scene boundaries. Explicit constraint conflicts are evaluated for obstacle intrusion, no-fly-zone intrusion, excessive local turning angles, and altitude violation. The overall constraint-violation degree is defined as
+\begin{equation}
+\begin{aligned}
+\mathcal{V}(X)
+&=C_{\mathrm{obs}}(X)+C_{\mathrm{nfz}}(X)\\
+&\quad+C_{\mathrm{curv}}(X)+C_{\mathrm{alt}}(X)
+\end{aligned}
+\end{equation}
+where \(C_{\mathrm{obs}}(X)\), \(C_{\mathrm{nfz}}(X)\), \(C_{\mathrm{curv}}(X)\), and \(C_{\mathrm{alt}}(X)\) are the nonnegative violation degrees associated with obstacle, no-fly-zone, curvature, and altitude constraints, respectively. The path is feasible if \(\mathcal{V}(X)=0\); otherwise, it is infeasible.
+
+% ---------------------------------------------------------
+\subsection{Composite Objective Function and Feasibility Criterion}
+% ---------------------------------------------------------
+
+The quality of a candidate path is evaluated using path length, flight cost, environmental risk, smoothness, altitude maintenance, boundary proximity, and constraint violations. The composite objective function is defined as
+\begin{equation}
+\begin{aligned}
+F(X)={}&w_LL(X)+w_EE(X)\\
+&+w_RR(X)+w_SS(X)\\
+&+w_HH(X)+w_BB(X)+P(X)
+\end{aligned}
+\end{equation}
+
+Let \(\Delta p_i=p_{i+1}-p_i\) be the vector of the \(i\)-th trajectory segment, where \(i=0,1,\ldots,N_s\). The component terms are given by
+\begin{subequations}\label{eq:cost_terms}
+\begin{align}
+L(X) &= \sum_{i=0}^{N_s}\|\Delta p_i\|_2\\
+E(X) &= \sum_{i=0}^{N_s}\left[
+a_1\|\Delta p_i\|_2+a_2|z_{i+1}-z_i|+a_3\Phi_i
+\right]\\
+R(X) &= \sum_{i=0}^{N_s}\rho(p_i)\|\Delta p_i\|_2\\
+S(X) &= \sum_{i=1}^{N_s}\|p_{i+1}-2p_i+p_{i-1}\|_2^2\\
+H(X) &= \sum_{i=1}^{N_s}(z_i-h_{\mathrm{ref}})^2\\
+B(X) &= \sum_{i=1}^{N_s}\bigl[b_x(p_i)+b_y(p_i)\bigr]
+\end{align}
+\end{subequations}
+
+Here, \(a_1\), \(a_2\), and \(a_3\) are flight-cost coefficients, \(\Phi_i=\|w(p_i)\|_2(1-\cos\psi_i)\) is the wind-induced cost, \(w(p_i)\) is the local wind vector, \(\psi_i\) is the angle between the segment and wind directions, and \(h_{\mathrm{ref}}\) is the reference flight-layer altitude.
+
+The environmental risk field is modeled as
+\begin{equation}
+\begin{aligned}
+\rho(p)={}&
+\left(\rho_0+\sum_{k=1}^{K_h}A_k
+\exp\left(-\frac{\|p-c_k\|_2^2}{2\sigma_k^2}\right)\right)\\
+&\times\bigl(1+\beta_h|z-z_m|\bigr)
+\end{aligned}
+\end{equation}
+where \(\rho_0\) is the base risk intensity, \(K_h\) is the number of hotspots, \(c_k\), \(\sigma_k\), and \(A_k\) denote the center, influence range, and amplitude of the \(k\)-th hotspot, respectively, and \(\beta_h\) controls altitude-dependent risk modulation around the reference altitude \(z_m\).
+
+To penalize trajectories close to the horizontal scene boundaries, the boundary-proximity term is defined as
+\begin{equation}
+b_{\eta}(p_i)=
+\left\{
+\begin{aligned}
+&(\eta_{\min}+m_{\eta}-\eta_i)^2,
+&& \eta_i<\eta_{\min}+m_{\eta}\\
+&(\eta_i-\eta_{\max}+m_{\eta})^2,
+&& \eta_i>\eta_{\max}-m_{\eta}\\
+&0, && \text{otherwise}
+\end{aligned}
+\right.
+\end{equation}
+where \(\eta\in\{x,y\}\).
+Here, \([x_{\min},x_{\max}]\) and \([y_{\min},y_{\max}]\) are the scene boundaries, while \(m_x\) and \(m_y\) are the corresponding buffer widths. No separate boundary-buffer penalty is used for the \(z\)-direction, because altitude violations are handled by \(C_{\mathrm{alt}}(X)\).
+
+The constraint-violation penalty is
+\begin{equation}
+\begin{aligned}
+P(X)={}&\lambda_{\mathrm{obs}}C_{\mathrm{obs}}(X)
++\lambda_{\mathrm{nfz}}C_{\mathrm{nfz}}(X)\\
+&+\lambda_{\mathrm{curv}}C_{\mathrm{curv}}(X)
++\lambda_{\mathrm{alt}}C_{\mathrm{alt}}(X)
+\end{aligned}
+\end{equation}
+where \(\lambda_{\mathrm{obs}}\), \(\lambda_{\mathrm{nfz}}\), \(\lambda_{\mathrm{curv}}\), and \(\lambda_{\mathrm{alt}}\) are the corresponding penalty coefficients.
+
+A feasibility-first comparison rule is used for candidate selection. For two solutions \(X_a\) and \(X_b\), a feasible solution is always preferred over an infeasible one; if both are feasible, the one with smaller \(F\) is selected; if both are infeasible, the one with smaller \(\mathcal{V}\) is preferred, with \(F\) used as a tie-breaker. Thus, feasibility is prioritized, while infeasible solutions are compared mainly by violation degree.
+
+\section{Basic AE and the Proposed FAEAE Method}\label{sec3}
+
+This section introduces the basic AE mechanism and then presents the proposed FAEAE method, focusing on initialization guidance, adaptive search control, local repair, and stagnation recovery.
+
+% ---------------------------------------------------------
+\subsection{Basic AE}
+% ---------------------------------------------------------
+
+Alpha Evolution (AE) is a metaheuristic algorithm for continuous optimization. It updates candidate solutions through a unified alpha operator and balances exploration and exploitation using adaptive base vectors, random step sizes, and adaptive step sizes.
+
+For a \(D\)-dimensional continuous optimization problem, the \(i\)-th candidate solution is denoted as
+\begin{equation}
+X_i=(X_{i,1},X_{i,2},\ldots,X_{i,D}),\quad i=1,2,\ldots,N
+\end{equation}
+where \(N\) is the population size. In the original AE algorithm, the population is initialized by uniform random sampling:
+\begin{equation}
+\begin{aligned}
+X_i={}&lb+(ub-lb)\odot \mathrm{rand}(0,1,[1,D]),\\
+& i=1,2,\ldots,N
+\end{aligned}
+\end{equation}
+where \(lb\) and \(ub\) are the lower and upper bounds of the search space, respectively. Each candidate solution is then evaluated using the objective function \(f(X_i)\).
+
+After initialization, AE constructs an evolution matrix \(E^t\) by sampling individuals from the current population with replacement:
+\begin{equation}
+\begin{aligned}
+E_i^t&=X_{s_i}^t,\\
+s_i&\sim \mathrm{Unif}\{1,2,\ldots,N\},\quad i=1,2,\ldots,N
+\end{aligned}
+\end{equation}
+The core update rule is the alpha operator:
+\begin{equation}
+E^{t+1}_i=p+\alpha \Delta r_i+\theta\odot (w_i+E^t_i-p-L_i)
+\label{eq:alpha_operator}
+\end{equation}
+Here, \(p\) is the base vector, \(\alpha\) is the attenuation factor, \(\Delta r_i\) is the random step size, \(\theta\) is the control vector, and \(w_i\) and \(L_i\) are the sampled better and worse solutions satisfying
+\begin{equation}
+f(w_i)\le f(E^t_i)\le f(L_i)
+\end{equation}
+Thus, the alpha operator combines a base vector, a random exploration term, and an adaptive exploitation term.
+
+AE further introduces an adaptive base-vector mechanism to exploit historical search information. Candidate base vectors are generated from two sources: \(\mathrm{diag}(A)\), obtained from the diagonal elements of the sample matrix \(A\), and \(\omega B\), obtained from the weighted combination of the sample matrix \(B\). Two evolution paths, \(p_a\) and \(p_b\), are first updated as
+\begin{equation}
+\begin{aligned}
+p_a^{t+1}&=c_a p_a^t+(1-c_a)\mathrm{diag}(A)\\
+p_b^{t+1}&=c_b p_b^t+(1-c_b)\omega B
+\end{aligned}
+\end{equation}
+The base vector is then selected as
+\begin{equation}
+p=
+\begin{cases}
+p_a^{t+1}, & \mathrm{rand}(0,1)<0.5 \\
+p_b^{t+1}, & \text{otherwise}
+\end{cases}
+\end{equation}
+where \(c_a\) and \(c_b\) are learning rates. In the original AE algorithm, they are defined as
+\begin{equation}
+c_a=c_b=1-\frac{\mathrm{FEs}}{\mathrm{MaxFEs}}
+\end{equation}
+where \(\mathrm{FEs}\) and \(\mathrm{MaxFEs}\) denote the current and maximum numbers of function evaluations, respectively. This setting gradually reduces the influence of historical information and increases the dependence on current search information.
+
+In \eqref{eq:alpha_operator}, \(\alpha\Delta r_i\) provides random exploration, whereas \(\theta\odot(w_i+E_i^t-p-L_i)\) exploits the difference between better and worse sampled individuals. Boundary handling keeps evolved solutions within the search space, and greedy selection retains the better solution.
+
+\subsection{The Proposed FAEAE Method}
+% ---------------------------------------------------------
+
+FAEAE extends AE with four task-oriented mechanisms: reference-path initialization, UCB-based adaptive operator selection, constraint-aware local repair, and stagnation-aware structured regeneration. These mechanisms address early guidance, stage-wise search control, near-feasible path exploitation, and stagnation recovery, respectively.
+
+From a unified perspective, the update of the \(i\)-th individual at generation \(t\) can be written as
+\begin{equation}
+X_i^{t+1}=G\!\left(X_i^t,X_{\mathrm{best}}^t,\mathcal{E}^t,\mathcal{R}^t,\Delta^t\right)
+\end{equation}
+where \(X_i^t\), \(X_{\mathrm{best}}^t\), \(\mathcal{E}^t\), \(\mathcal{R}^t\), and \(\Delta^t\) denote the current individual, global best, elite information, reference-path information, and perturbation information, respectively, and \(G(\cdot)\) is the adaptively scheduled update operator.
+
+The overall procedure of FAEAE is summarized in Algorithm~\ref{alg:faeae}.
+
+\begin{algorithm}[!t]
+\caption{FAEAE for UAV path planning in complex low-altitude environments}
+\label{alg:faeae}
+\footnotesize
+\begin{algorithmic}[1]
+\State \textbf{Input:} start point $p_s$, goal point $p_g$, environment map $\Omega$, population size $N$, maximum number of iterations $T_{\max}$
+\State \textbf{Output:} best feasible path \(X_{\mathrm{best}}\)
+
+\State Generate a reference path $\mathcal{R}$ using 3D A*; if it fails, use a safe straight-line reference path
+\State Initialize the population \(\mathcal{X}^0=\{X_1^0,\ldots,X_N^0\}\) around \(\mathcal{R}\)
+\State Evaluate \(\mathcal{X}^0\), initialize the AOS statistics, and determine the current best solution
+\State Set the operator-freezing iteration and stagnation-control variables
+
+\For{$t=1,2,\ldots,T_{\max}$}
+    \State Rank the population and construct the elite pool
+    \For{$i=1,2,\ldots,N$}
+        \If{AOS is active and $t$ is before the freezing stage}
+            \State Select an update operator using the UCB-based AOS mechanism
+        \Else
+            \State Use the frozen exploitation-oriented operator
+        \EndIf
+
+        \State Generate an offspring $\tilde{X}_i^{t+1}$ and apply boundary handling
+        \State Evaluate $\tilde{X}_i^{t+1}$
+
+        \If{$\tilde{X}_i^{t+1}$ is an elite-side infeasible candidate with low violation and repair is triggered}
+            \State Perform one round of constraint-aware local repair
+            \State Re-evaluate the repaired offspring and retain the better one
+        \EndIf
+
+        \State Select between $X_i^t$ and $\tilde{X}_i^{t+1}$ according to the feasibility-first rule
+
+        \If{the offspring is accepted during the active AOS stage}
+            \State Update the operator reward and AOS statistics
+        \EndIf
+    \EndFor
+
+    \State Update the global best solution and best-history record
+
+    \If{the cooldown condition is satisfied and stagnation is consecutively confirmed}
+        \State Regenerate a small subset of the worst infeasible individuals
+        \State Re-evaluate them and update the global best solution
+    \EndIf
+\EndFor
+
+\State \textbf{return} \(X_{\mathrm{best}}\)
+\end{algorithmic}
+\end{algorithm}
+
+% .........................................................
+\subsubsection{Reference-Path Initialization}
+% .........................................................
+
+Random initialization may place the population far from narrow feasible corridors. FAEAE therefore initializes part of the population around a reference path while preserving perturbation-based diversity.
+
+The reference path is generated by three-dimensional grid-based A* search; if A* fails, a straight-line fallback is used. Let \(\mathcal{R}=\{r_0,r_1,\ldots,r_{M+1}\}\), where \(r_0=p_s\) and \(r_{M+1}=p_g\). After resampling \(\mathcal{R}\) to match the number of control points, each reference point \(\bar r_i\) is perturbed within an adaptive range:
+\begin{equation}
+\hat r_i=\eta \cdot \frac{d_i^{\mathrm{safe}}}{1+\kappa \rho_i}
+\end{equation}
+where \(\eta\) is the base scaling coefficient, \(d_i^{\mathrm{safe}}\) is the estimated local safety margin, \(\rho_i\) is the local risk level, and \(\kappa\) is the risk-suppression coefficient. 
+The \(i\)-th initial control point is then generated as
+\begin{equation}
+q_i^{(0)}=\bar r_i+\delta_i,\quad 
+\delta_i\sim \mathcal{U}\left([-\hat r_i,\hat r_i]^3\right)
+\end{equation}
+where \(\delta_i\) is sampled componentwise from a three-dimensional uniform distribution within the local perturbation range. If a sampled point violates basic spatial constraints, the perturbation range is reduced and resampling, boundary clipping, or free-space projection is applied.
+
+% .........................................................
+\subsubsection{UCB-Based Adaptive Operator Selection}
+% .........................................................
+
+Because the search requirement changes across stages, FAEAE uses an upper-confidence-bound-based adaptive operator selection mechanism to schedule operators with different exploration and exploitation behaviors.
+
+Let \(x_i\), \(x_{\mathrm{best}}\), \(x_{\mathrm{elite}}\), and \(x_{\mathrm{ref}}\) denote the current individual, global best individual, 
+elite-set mean, and encoded reference-path vector, respectively. Four distinct individuals \(x_{r1},x_{r2},x_{r3},x_{r4}\) are randomly selected from the population, 
+and the direction vectors are defined as
+\(\Delta_{12}=x_{r1}-x_{r2}\), \(\Delta_{34}=x_{r3}-x_{r4}\), \(d_b=x_{\mathrm{best}}-x_i\), \(d_e=x_{\mathrm{elite}}-x_i\), and \(d_r=x_{\mathrm{ref}}-x_i\). 
+The \(k\)-th candidate operator can be summarized in the following generic form:
+\begin{equation}
+\begin{aligned}
+x_i^{(k)}={}&x_i+\alpha_1^{(k)}r_1\odot d_e
++\alpha_2^{(k)}r_2\odot d_b\\
+&+\alpha_3^{(k)}s_k
++\alpha_4^{(k)}r_3\odot d_r+\varepsilon_k
+\end{aligned}
+\label{eq:chap3_operator_template}
+\end{equation}
+where \(r_1\), \(r_2\), and \(r_3\) are sampled from \(U(0,1)\), \(\alpha_j^{(k)}\) is the weight of the \(j\)-th component in the \(k\)-th operator, 
+and \(s_k\) and \(\varepsilon_k\) are the differential and random-perturbation terms, respectively. The roles of the three operators are summarized in Table~\ref{tab:chap3_operator_roles}.
+
+\begin{table*}[!t]
+    \centering
+    \caption{Functional roles of the adaptive operator pool}
+    \label{tab:chap3_operator_roles}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.1}
+    \begin{tabular}{@{}p{0.12\textwidth} p{0.36\textwidth} p{0.28\textwidth} p{0.16\textwidth}@{}}
+        \toprule
+        Operator & Differential/perturbation configuration & Main role & Applicable stage \\
+        \midrule
+        \(x_i^{(1)}\) & Strong differential and random diffusion with elite, best, and reference guidance & Expand coverage and maintain diversity & Early stage \\
+        \(x_i^{(2)}\) & Reference-path guidance with moderate differential search and Gaussian perturbation & Balance search around the reference corridor & Middle stage \\
+        \(x_i^{(3)}\) & Elite-assisted differential mutation with reduced random perturbation & Enhance local refinement and convergence stability & Middle--late stage \\
+        \bottomrule
+    \end{tabular}
+\end{table*}
+
+In implementation, the generated offspring is further processed by conservative blending with the current individual, elite information, reference guidance, mild shrinkage correction, and boundary clipping before fitness evaluation. This implementation-level processing prevents offspring from deviating excessively from favorable structures while preserving the functional role of each operator.
+
+Before UCB scoring, each operator is forced to be selected for a minimum number of trials to initialize its reward estimate. 
+After this warm-up stage, let \(\bar r_k(t)\) and \(n_k(t)\) denote the average reward and cumulative number of uses of the \(k\)-th operator. At the \(t\)-th selection, its UCB score is
+\begin{equation}
+U_k(t)=\bar r_k(t)+c\sqrt{\frac{\ln(t+1)}{n_k(t)+\varepsilon}}
+\label{eq:chap3_ucb}
+\end{equation}
+where \(c\) controls the exploration--exploitation trade-off, and \(\varepsilon\) avoids division by zero. 
+A small random exploration probability is retained during the early and middle stages, and operator selection is frozen after the AOS freezing stage to stabilize late-stage exploitation.
+
+The quality of an individual before and after applying an operator is denoted by
+\((F_{\mathrm{old}},\mathcal{V}_{\mathrm{old}},R_{\mathrm{old}})\) and
+\((F_{\mathrm{new}},\mathcal{V}_{\mathrm{new}},R_{\mathrm{new}})\), respectively, where \(F\) is the penalized fitness value used for candidate evaluation. The immediate reward of the \(k\)-th operator is defined as
+\begin{equation}
+r_k(t)=\beta_F\Delta F+\beta_V\Delta \mathcal{V}+\beta_R\Delta R+b_{\mathrm{feas}}
+\label{eq:chap3_reward}
+\end{equation}
+where
+\[
+\begin{aligned}
+\Delta F&=\frac{F_{\mathrm{old}}-F_{\mathrm{new}}}{|F_{\mathrm{old}}|+\varepsilon_0}\\
+\Delta \mathcal{V}&=
+\frac{\mathcal{V}_{\mathrm{old}}-\mathcal{V}_{\mathrm{new}}}
+{|\mathcal{V}_{\mathrm{old}}|+1+\varepsilon_0}\\
+\Delta R&=\frac{R_{\mathrm{old}}-R_{\mathrm{new}}}{|R_{\mathrm{old}}|+\varepsilon_0}
+\end{aligned}
+\]
+Here, \(\beta_F\), \(\beta_V\), and \(\beta_R\) weight penalized-fitness improvement, violation reduction, and risk reduction; \(b_{\mathrm{feas}}\) rewards infeasible-to-feasible transitions. Although \(F\) already contains penalty terms, the separate violation term explicitly reinforces constraint relaxation. The clipped reward is then used to update the operator mean reward incrementally.
+% .........................................................
+\subsubsection{Constraint-Aware Local Repair}
+% .........................................................
+
+Many infeasible paths contain only local conflicts, and discarding them may waste useful structural information. FAEAE therefore repairs selected near-feasible candidates with clear local conflicts to improve exploitation with limited overhead.
+
+Let the control-point sequence be \(V(X)=\{v_0,v_1,\ldots,v_{M+1}\}\). For an obstacle or no-fly-zone conflict detected at a sampled trajectory point, the nearest interior control point \(v_k\) is updated along a normalized direction toward free space:
+\begin{equation}
+v_k'=v_k+\lambda_c(d_{\mathrm{pen}}+\epsilon_c)u_k
+\end{equation}
+where \(u_k\) is the normalized direction from the conflicting region toward free space, \(d_{\mathrm{pen}}\) is the estimated penetration depth, \(\epsilon_c>0\) is a small offset, and \(\lambda_c>0\) controls the repair strength.
+
+For excessive local turning angles, the corresponding interior control point is pulled toward its local midpoint,
+\begin{equation}
+m_k=\frac{v_{k-1}+v_{k+1}}{2}
+\end{equation}
+and the smoothness repair is defined as
+\begin{equation}
+v_k'=(1-\lambda_s)v_k+\lambda_s m_k
+\end{equation}
+where \(\lambda_s\in(0,1)\) is the smoothing coefficient.
+
+For path segments located in high-risk regions, a risk-avoidance offset is applied using a normalized numerical gradient of the risk field:
+\begin{equation}
+v_k'=v_k-\lambda_r
+\frac{\nabla \rho(v_k)}{\|\nabla \rho(v_k)\|+\varepsilon_r}
+\end{equation}
+where \(\lambda_r>0\) is the risk-avoidance step size, and \(\varepsilon_r\) avoids division by zero. The gradient \(\nabla \rho(\cdot)\) is estimated from the discrete risk field using a central-difference scheme. After each repair operation, boundary clipping is applied to keep the control point within the admissible search range.
+% .........................................................
+\subsubsection{Stagnation-Aware Structured Regeneration}
+% .........................................................
+
+In narrow feasible regions, the population may contract and stagnate during the mid-to-late stage. FAEAE detects stagnation using recent best-value improvement, population diversity, and feasible-solution ratio, and regenerates a small subset of low-quality individuals when stagnation is consecutively confirmed. Specifically, let \(\Delta F_W=F_{\mathrm{best}}^{t-W}-F_{\mathrm{best}}^{t}\) denote the best-value improvement within a window of length \(W\), \(\mathcal{D}^t\) denote the normalized population diversity, and \(\pi_f^t\) denote the feasible-solution ratio. Let \(\epsilon_F\), \(\epsilon_D\), and \(\epsilon_\pi\) be the corresponding thresholds. The stagnation score is defined as
+\begin{equation}
+\begin{aligned}
+I_{\mathrm{stag}}
+&=
+\mathbf{1}\!\left(\Delta F_W<\epsilon_F\right)
++\mathbf{1}\!\left(\mathcal{D}^t<\epsilon_D\right)\\
+&\quad+
+\mathbf{1}\!\left(\pi_f^t<\epsilon_\pi\right)
+\end{aligned}
+\end{equation}
+where \(\mathbf{1}(\cdot)\) is an indicator function that equals 1 when the condition is satisfied and 0 otherwise. Stagnation is detected when
+\begin{equation}
+I_{\mathrm{stag}}\ge \tau
+\end{equation}
+Regeneration is triggered only when the stagnation condition is consecutively satisfied, thereby limiting additional evaluation overhead.
+
+When triggered, regeneration combines a randomly selected elite individual, the global best, and bounded perturbations:
+\begin{equation}
+x_{\mathrm{new}}^t
+=
+\begin{aligned}[t]
+&\alpha_g e^t
++
+(1-\alpha_g)x_{\mathrm{best}}^t
+&+\beta_g z\odot(ub-lb)\\
+&+\gamma_g r\odot(e^t-x_{\mathrm{best}}^t)
+\end{aligned}
+\end{equation}
+where \(z\sim\mathcal{N}(0,I)\), \(r\sim\mathcal{U}(0,1)^D\), \(ub\) and \(lb\) are the upper and lower bounds of the decision variables, and \(\alpha_g\), \(\beta_g\), and \(\gamma_g\) control elite guidance, random perturbation, and differential correction, respectively.
+
+% ---------------------------------------------------------
+\subsection{Complexity Analysis}
+% ---------------------------------------------------------
+
+Let \(N\), \(T_{\max}\), \(M\), \(D=3M\), \(N_{\mathrm{sam}}\), \(N_o\), \(N_z\), and \(K_h\) denote the population size, maximum iterations, number of intermediate control points, decision dimension, sampled trajectory points, obstacles, no-fly zones, and risk hotspots, respectively. Since fitness evaluation is dominated by pointwise trajectory evaluation, its complexity is
+\[
+T_{\mathrm{fit}}=\mathcal{O}\big(N_{\mathrm{sam}}(D+N_o+N_z+K_h)\big)
+\]
+Because \(N\) individuals are evaluated in each generation, the overall complexity is
+\begin{equation}
+T_{\mathrm{total}}=\mathcal{O}\big(T_{\max}NN_{\mathrm{sam}}(D+N_o+N_z+K_h)\big)
+\end{equation}
+The AOS, local repair, and structured regeneration introduce bounded overhead and do not change the asymptotic complexity.
+
+\section{Experimental Design and Results Analysis}
+% =========================================================
+
+% ---------------------------------------------------------
+\subsection{Experimental Settings}
+% ---------------------------------------------------------
+
+To evaluate FAEAE, four experiments are conducted: parameter sensitivity analysis, main UAV comparison, UAV ablation, and CEC2017 benchmark tests. UAV path planning is the primary task, while CEC2017 is used as a supplementary test of general optimization capability.
+
+AE, PSO, GWO, HHO, and WOA are used as baselines~\cite{Kennedy1995PSO,Mirjalili2014GWO,Heidari2019HHO,Mirjalili2016WOA}. All algorithms share the same environment model, path encoding, objective function, feasibility criterion, and termination condition. Five ablation variants are considered: Base-AE, AE+Init, AE+Init+AOS, AE+Init+AOS+Repair, and FAEAE.
+
+All experiments are repeated 30 times in MATLAB R2022b on an Intel Core i7-11800H CPU with 16 GB RAM. Results are reported as mean and standard deviation, and significance is assessed by the Wilcoxon rank-sum test at \(0.05\). For UAV experiments, \(N=30\), \(T_{\max}=300\), \(M=6\), and 220 trajectory samples are used; the remaining FAEAE parameters are determined by sensitivity analysis.
+
+% ---------------------------------------------------------
+\subsection{Parameter Sensitivity Analysis}
+% ---------------------------------------------------------
+
+To examine the robustness of FAEAE to key parameter settings, a sensitivity analysis is conducted on the UCB coefficient \(c\), AOS freeze fraction, repair elite fraction, and stagnation detection window \(W\) in Scene~2 and Scene~3. All other parameters are kept fixed. The candidate values are \(c\in\{0.30,0.60,0.90,1.20,1.50\}\), AOS freeze fraction \(\in\{0.30,0.40,0.50,0.60,0.70\}\), repair elite fraction \(\in\{0.10,0.20,0.25,0.30,0.40\}\), and \(W\in\{10,14,18,22,26\}\). Each setting is independently tested 30 times, and the mean path cost is used as the evaluation metric. Parameter selection prioritizes robustness across scenarios rather than the best result in a single case.
+
+As shown in Fig.~\ref{fig:param_sensitivity}, FAEAE is relatively stable over most tested ranges. The final settings are \(c=0.90\), AOS freeze fraction \(=0.40\), repair elite fraction \(=0.40\), and \(W=18\). The repair elite fraction is the most sensitive parameter, indicating that the repair trigger scope strongly affects mid-to-late-stage search. The subsequent UAV experiments use the settings in Table~\ref{tab:faeae_params}; other parameters are fixed implementation or problem-scale settings.
+
+\begin{table}[!htbp]
+\centering
+\caption{Key parameter settings of FAEAE}
+\label{tab:faeae_params}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}
+>{\raggedright\arraybackslash}p{0.66\linewidth}
+>{\centering\arraybackslash}p{0.24\linewidth}
+@{}}
+\toprule
+Parameter & Value \\
+\midrule
+Number of operators \(K_{\mathrm{op}}\), UCB \(c\) & \(3,\,0.90\) \\
+Reference-path init.\ parameters \(\eta,\kappa\) & \(0.45,\,1.80\) \\
+Reference-path init.\ ratio & 0.70 \\
+AOS freeze fraction & 0.40 \\
+Repair elite fraction & 0.40 \\
+\(\lambda_c,\lambda_s,\lambda_r\) & \(\begin{array}{@{}c@{}}1.15,\,0.35,\\ 1.00\end{array}\) \\
+Stagnation window \(W\), threshold \(\tau\) & \(18,\,2\) \\
+Lite regeneration ratio & 0.05 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+
+\begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth,height=2.75cm,keepaspectratio]{Fig2a.pdf}
+    \caption{}
+    \label{fig:param_c}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth,height=2.75cm,keepaspectratio]{Fig2b.pdf}
+    \caption{}
+    \label{fig:param_freeze}
+\end{subfigure}
+
+\vspace{0.2em}
+
+\begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth,height=2.75cm,keepaspectratio]{Fig2c.pdf}
+    \caption{}
+    \label{fig:param_repair}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth,height=2.75cm,keepaspectratio]{Fig2d.pdf}
+    \caption{}
+    \label{fig:param_window}
+\end{subfigure}
+
+\caption{Sensitivity analysis of the key FAEAE parameters: 
+(a) UCB coefficient $c$, 
+(b) AOS freeze fraction, 
+(c) repair elite fraction, and 
+(d) stagnation window $W$}
+\label{fig:param_sensitivity}
+\end{figure}
+
+
+% ---------------------------------------------------------
+\subsection{Main UAV Comparison Experiments}
+% ---------------------------------------------------------
+
+The main comparison evaluates FAEAE against AE, PSO, GWO, HHO, and WOA under the same modeling, encoding, objective, feasibility, and termination settings. Thus, performance differences mainly reflect the update strategies and enhancement mechanisms.
+
+\begin{table}[!htbp]
+\centering
+\caption{Statistical results of different algorithms in the main UAV comparison experiments}
+\label{tab:uav_main_results}
+\tiny
+\setlength{\tabcolsep}{1.1pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Scene & Statistic & AE & PSO & GWO & HHO & WOA & FAEAE \\
+\midrule
+Scene 1 & Mean & 827.45 & 440.90 & 329.55 & 380.05 & 656.33 & \textbf{302.15} \\
+        & Std  & 424.66 & 271.85 & 16.72 & 102.76 & 259.87 & \textbf{1.16} \\
+\midrule
+Scene 2 & Mean & 2089.34 & 714.60 & 360.49 & 501.48 & 982.67 & \textbf{319.29} \\
+        & Std  & 613.53 & 459.01 & 43.41 & 376.50 & 658.26 & \textbf{6.99} \\
+\midrule
+Scene 3 & Mean & 1632.27 & 902.42 & 408.17 & 669.98 & 834.74 & \textbf{330.17} \\
+        & Std  & 204.51 & 453.33 & 81.76 & 313.27 & 294.64 & \textbf{2.38} \\
+\midrule
+Average & Rank & 6.00 & 4.33 & 2.00 & 3.00 & 4.67 & \textbf{1.00} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+    \centering
+    % Row 1: 3D
+    \subfloat[Scene 1]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig3a.pdf}}
+    \hfill
+    \subfloat[Scene 2]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig3b.pdf}}
+    \hfill
+    \subfloat[Scene 3]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig3c.pdf}}
+
+    \vspace{0.25em}
+
+    % Row 2: Top view
+    \subfloat[Scene 1]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig3d.pdf}}
+    \hfill
+    \subfloat[Scene 2]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig3e.pdf}}
+    \hfill
+    \subfloat[Scene 3]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig3f.pdf}}
+
+    \vspace{0.25em}
+
+    % Row 3: Convergence
+    \subfloat[Scene 1]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig3g.pdf}}
+    \hfill
+    \subfloat[Scene 2]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig3h.pdf}}
+    \hfill
+    \subfloat[Scene 3]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig3i.pdf}}
+
+    \caption{Main UAV comparison results}
+    \label{fig:uav_main_allinone}
+\end{figure*}
+
+Table~\ref{tab:uav_main_results} and Fig.~\ref{fig:uav_main_allinone} show that FAEAE obtains the lowest mean cost and standard deviation in all three scenarios, with an average rank of 1.0000. The trajectories and convergence curves further indicate stable low-altitude transit and low late-stage fluctuation.
+
+
+\begin{table*}[!t]
+\centering
+\caption{Main UAV comparison results in terms of significance, feasibility ratio, and runtime}
+\label{tab:uav_main_stats}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Scene & Metric & AE & PSO & GWO & HHO & WOA & FAEAE \\
+\midrule
+\multirow{3}{*}{Scene 1}
+& Wilcoxon
+& $2.87\mathrm{e}{-11}(+)$
+& $8.12\mathrm{e}{-09}(+)$
+& $2.87\mathrm{e}{-11}(+)$
+& $2.87\mathrm{e}{-11}(+)$
+& $2.87\mathrm{e}{-11}(+)$
+& -- \\
+& Feas. ratio
+& 0.4667 & 0.8333 & 1.0000 & 0.9333 & 0.6667 & 1.0000 \\
+& Runtime (s)
+& 7.01 & 6.77 & 7.22 & 8.46 & 6.66 & 9.59 \\
+\midrule
+\multirow{3}{*}{Scene 2}
+& Wilcoxon
+& $2.87\mathrm{e}{-11}(+)$
+& $4.37\mathrm{e}{-09}(+)$
+& $1.20\mathrm{e}{-07}(+)$
+& $1.23\mathrm{e}{-09}(+)$
+& $2.87\mathrm{e}{-11}(+)$
+& -- \\
+& Feas. ratio
+& 0.0000 & 0.5000 & 1.0000 & 0.8667 & 0.6333 & 1.0000 \\
+& Runtime (s)
+& 6.91 & 6.84 & 7.02 & 8.59 & 6.70 & 8.17 \\
+\midrule
+\multirow{3}{*}{Scene 3}
+& Wilcoxon
+& $2.87\mathrm{e}{-11}(+)$
+& $1.07\mathrm{e}{-06}(+)$
+& $2.87\mathrm{e}{-11}(+)$
+& $1.02\mathrm{e}{-07}(+)$
+& $2.87\mathrm{e}{-11}(+)$
+& -- \\
+& Feas. ratio
+& 0.0000 & 0.3000 & 0.9667 & 0.4667 & 0.4000 & 1.0000 \\
+& Runtime (s)
+& 7.07 & 7.00 & 7.14 & 8.80 & 6.78 & 11.99 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:uav_main_stats} confirms statistically significant superiority over all baselines in the three scenarios. FAEAE is also the only method that maintains a 100\% feasibility ratio in every scenario. Although its runtime is slightly higher than some baselines, it remains within the same order of magnitude.
+To further isolate the effect of reference-path initialization, an additional controlled UAV comparison under unified reference-path initialization is provided in the Supplementary Information (Online Resource 1).
+% ---------------------------------------------------------
+\subsection{UAV Ablation Experiments}
+% ---------------------------------------------------------
+
+To analyze the contribution of each enhancement module, ablation experiments are conducted on Scene~1, Scene~2, and Scene~3.
+
+\begin{table*}[!t]
+\centering
+\caption{Statistical results of different ablation variants in the UAV experiments}
+\label{tab:uav_ablation_results}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Scene & Statistic & Base-AE & AE+Init & AE+Init+AOS & AE+Init+AOS+Repair & FAEAE \\
+\midrule
+Scene 1 & Mean & 802.37 & 303.67 & 302.66 & 302.64 & \textbf{302.32} \\
+        & Std  & 419.05 & \textbf{0.41} & 1.09 & 1.51 & 0.91 \\
+\midrule
+Scene 2 & Mean & 6127.02 & 5382.61 & 336.29 & 319.47 & \textbf{318.58} \\
+        & Std  & 12571.79 & 11584.60 & 54.19 & 7.18 & \textbf{6.45} \\
+\midrule
+Scene 3 & Mean & 2910.47 & 14513.40 & 7163.19 & \textbf{329.58} & 330.39 \\
+        & Std  & 7270.13 & 22769.58 & 17803.86 & 3.61 & \textbf{2.49} \\
+\midrule
+Average & Rank & 4.33 & 4.33 & 3.33 & 1.67 & \textbf{1.33} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+    \centering
+    % Row 1: 3D
+    \subfloat[Scene 1]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig4a.pdf}}
+    \hfill
+    \subfloat[Scene 2]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig4b.pdf}}
+    \hfill
+    \subfloat[Scene 3]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig4c.pdf}}
+
+    \vspace{0.25em}
+
+    % Row 2: Top view
+    \subfloat[Scene 1]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig4d.pdf}}
+    \hfill
+    \subfloat[Scene 2]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig4e.pdf}}
+    \hfill
+    \subfloat[Scene 3]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig4f.pdf}}
+
+    \vspace{0.25em}
+
+    % Row 3: Convergence
+    \subfloat[Scene 1]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig4g.pdf}}
+    \hfill
+    \subfloat[Scene 2]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig4h.pdf}}
+    \hfill
+    \subfloat[Scene 3]{\includegraphics[width=0.305\textwidth,height=3.2cm,keepaspectratio]{Fig4i.pdf}}
+
+    \caption{UAV ablation results}
+    \label{fig:uav_ablation_allinone}
+\end{figure*}
+
+Table~\ref{tab:uav_ablation_results} and Fig.~\ref{fig:uav_ablation_allinone} show that progressively adding initialization, AOS, local repair, and regeneration generally improves path quality and stability. FAEAE achieves the best average rank of 1.3333. Although AE+Init+AOS+Repair gives a slightly lower mean cost in Scene~3, FAEAE obtains the lowest standard deviation, showing better robustness.
+
+The ablation results also clarify the module roles. Reference-path initialization improves early guidance but is insufficient alone in difficult scenarios. AOS enhances stage-wise adaptation, local repair exploits near-feasible paths, and structured regeneration improves cross-scenario robustness by alleviating stagnation. Overall, FAEAE benefits from the collaboration of guided initialization, adaptive search control, local correction, and diversity recovery.
+
+
+% ---------------------------------------------------------
+\subsection{CEC2017 Benchmark Results}
+% ---------------------------------------------------------
+
+As a supplementary evaluation, CEC2017 benchmark tests are used to assess the general continuous optimization capability of FAEAE. 
+The 30-dimensional suite includes 29 functions, \(F_1\) and \(F_3\sim F_{30}\). 
+The main text reports representative functions and overall statistics, 
+while the complete CEC2017 statistical results and supplementary significance tests are provided in the Supplementary Information (Online Resource 1).
+
+As shown in Table~\ref{tab:cec_main_results} and Fig.~\ref{fig:cec_main_conv}, FAEAE performs competitively on the representative functions and achieves an average rank of 1.9310 across all 29 functions. It ranks first 13 times in mean value and 16 times in standard deviation. Wilcoxon tests show significant advantages over PSO, GWO, and WOA, while the differences from AE and HHO are not significant. These results indicate that FAEAE retains competitive general optimization capability, although its main advantage is more evident in constrained UAV planning.
+
+\begin{table}[!htbp]
+\centering
+\caption{Representative CEC2017 results and average rank}
+\label{tab:cec_main_results}
+\tiny
+\setlength{\tabcolsep}{1.2pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Function & Statistic & AE & PSO & GWO & HHO & WOA & FAEAE \\
+\midrule
+F9  & Mean & 6530.30 & 2733.20 & 6478.20 & 2502.70 & 8477.20 & \textbf{927.46} \\
+    & Std  & 1316.70 & 1142.80 & 2231.00 & 790.49 & 1605.50 & \textbf{4.53} \\
+\midrule
+F16 & Mean & 1780.10 & 1744.30 & 2018.60 & 1741.70 & 2205.20 & \textbf{1673.10} \\
+    & Std  & 13.20 & 22.36 & 40.72 & 19.90 & 48.80 & \textbf{11.59} \\
+\midrule
+F21 & Mean & 2392.10 & 2350.40 & 2564.40 & 2369.90 & 2632.50 & \textbf{2336.70} \\
+    & Std  & 20.91 & 31.64 & 64.80 & 28.76 & 73.72 & \textbf{14.35} \\
+\midrule
+F27 & Mean & 3222.80 & 3161.50 & 3312.40 & 3168.50 & 3362.20 & \textbf{3145.20} \\
+    & Std  & 20.82 & 15.03 & 65.00 & 18.66 & 77.06 & \textbf{8.72} \\
+\midrule
+Average & Rank & 2.66 & 2.90 & 5.07 & 2.66 & 5.79 & \textbf{1.93} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{cc}
+\includegraphics[width=0.45\textwidth,height=3.05cm,keepaspectratio]{Fig5a.pdf} &
+\includegraphics[width=0.45\textwidth,height=3.05cm,keepaspectratio]{Fig5b.pdf} \\
+(a) F9 & (b) F16 \\
+\includegraphics[width=0.45\textwidth,height=3.05cm,keepaspectratio]{Fig5c.pdf} &
+\includegraphics[width=0.45\textwidth,height=3.05cm,keepaspectratio]{Fig5d.pdf} \\
+(c) F21 & (d) F27 \\
+\end{tabular}
+
+\caption{Average convergence curves of the compared algorithms on representative CEC2017 functions}
+\label{fig:cec_main_conv}
+\end{figure*}
+
+\section{Conclusion and Future Work}
+% =========================================================
+
+This paper investigates three-dimensional UAV path planning in complex low-altitude environments and proposes FAEAE, a Feasibility- and Adaptation-enhanced Alpha Evolution method. Using AE as the search backbone, FAEAE integrates reference-path initialization, UCB-based adaptive operator selection, constraint-aware local repair, and stagnation-aware structured regeneration to improve early guidance, stage-wise adaptation, near-feasible path exploitation, and diversity recovery. A constrained path-planning model is also established to support task formulation and performance evaluation. Experimental results show that FAEAE maintains competitive general optimization capability while demonstrating stronger task adaptability in constrained UAV planning. On the CEC2017 benchmark, FAEAE achieves an average rank of 1.9310. In the main UAV experiments, it obtains the best average rank and maintains a 100\% feasibility ratio across all three tested scenarios. The ablation results further show that adaptive operator selection and constraint-aware local repair contribute directly to performance improvement, while the complete framework provides more balanced cross-scenario stability. These results indicate that the advantage of FAEAE arises from the collaboration of multiple stage-oriented mechanisms rather than from a single local refinement strategy. Nevertheless, this study is still limited by the scale and diversity of the experimental scenarios, and the current validation mainly considers static environments. Future work will extend the proposed framework to more complex scene modeling, online replanning, lightweight parallel implementation, and hybrid planning schemes combined with learning-based methods for practical autonomous UAV flight tasks.
+
+
+
+
+\backmatter
+
+\section*{Statements and Declarations}
+\medskip
+
+\noindent\textbf{Funding} No funding was received for conducting this study.
+
+\noindent\textbf{Competing interests} The authors have no competing interests to declare that are relevant to the content of this article.
+
+\noindent\textbf{Author contributions} Zelin Zhao: Conceptualization, methodology, software, validation, formal analysis, investigation, visualization, and writing--original draft. Fanwei Meng: Supervision, project guidance, and writing--review and editing. All authors read and approved the final manuscript.
+
+\noindent\textbf{Data availability} The data generated and analyzed during the current study are available from the corresponding author upon reasonable request. Additional experimental results are provided in the Supplementary Information.
+
+\noindent\textbf{Code availability} The code used in this study is available from the corresponding author upon reasonable request.
+
+\noindent\textbf{Ethics approval and consent to participate} Not applicable.
+
+\noindent\textbf{Consent for publication} Not applicable.
+
+\noindent\textbf{Materials availability} Not applicable.
+
+
+\bibliography{sn-bibliography} % change to your actual .bib filename
+
+\end{document}

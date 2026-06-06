@@ -1,0 +1,31 @@
+# MATLAB generated files
+*.asv
+*.m~
+*.mex*
+slprj/
+codegen/
+
+# Experiment outputs
+results/
+**/results/
+**/run_records/
+*.mat
+*.fig
+*.png
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+
+# Literature and manuscript binary assets
+lunwen/
+FAEAE/*.pdf
+FAEAE/Fig*.pdf
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
