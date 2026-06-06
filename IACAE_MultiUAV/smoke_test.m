@@ -12,7 +12,7 @@ opts.verbose = false;
 assert(isfield(best, 'cost') && isfinite(best.cost));
 assert(numel(hist.bestCost) == opts.maxIter);
 
-algs = {'ACO', 'GA', 'PSO', 'DE', 'GWO', 'WOA', 'CPO', 'DBO', 'AE', 'HCRS_AE', 'CCEA_AE', 'IACAE'};
+algs = {'GA', 'PSO', 'GWO', 'WOA', 'CPO', 'DBO', 'IACO_2OPT', 'AE', 'IACAE'};
 for i = 1:numel(algs)
     [b, h] = runOptimizer(algs{i}, scenario, opts);
     assert(isfinite(b.cost), algs{i});

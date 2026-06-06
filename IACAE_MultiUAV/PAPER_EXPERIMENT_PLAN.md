@@ -36,12 +36,12 @@ This makes the second paper distinct from strategy-stacking metaheuristic papers
 
 ## Main Comparison Algorithms
 
-Classical and general-purpose baselines:
+Use **9 algorithms** in the main comparison. This keeps the experiment comprehensive without diluting the paper focus.
 
-- ACO
+Classical baselines:
+
 - GA
 - PSO
-- DE
 - GWO
 - WOA
 
@@ -50,14 +50,16 @@ Recent swarm/metaheuristic baselines:
 - CPO-style baseline
 - DBO-style baseline
 
-AE-family and architecture baselines:
+Improved non-AE baseline:
+
+- IACO_2OPT: improved ACO with elite pheromone construction and route-level 2-opt order refinement.
+
+AE-family baselines:
 
 - AE
-- HCRS_AE
-- CCEA_AE
 - IACAE
 
-The CPO/DBO baselines are lightweight implementations for fair code-level comparison in this framework. If the paper targets a journal with strict reproduction expectations, replace them with author-provided or exactly reproduced versions before final submission.
+The CPO/DBO/IACO_2OPT baselines are lightweight implementations for fair code-level comparison in this framework. If the paper targets a journal with strict reproduction expectations, replace them with author-provided or exactly reproduced versions before final submission.
 
 ## Experiments
 
@@ -112,4 +114,3 @@ Full experiments:
 cd D:\MATLAB\Project\demo\IACAE_MultiUAV
 run_all_experiments
 ```
-

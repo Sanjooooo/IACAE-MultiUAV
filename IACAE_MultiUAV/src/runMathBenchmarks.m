@@ -1,6 +1,6 @@
 function results = runMathBenchmarks(opts)
 benchmarks = {'sphere_sep', 'rastrigin_sep', 'rosenbrock_linked', 'elliptic_grouped'};
-algorithms = {'GA', 'PSO', 'DE', 'GWO', 'WOA', 'CPO', 'DBO', 'AE', 'CCEA_AE', 'IACAE'};
+algorithms = {'GA', 'PSO', 'GWO', 'WOA', 'CPO', 'DBO', 'AE', 'IACAE'};
 dim = 80;
 rows = {};
 idx = 0;

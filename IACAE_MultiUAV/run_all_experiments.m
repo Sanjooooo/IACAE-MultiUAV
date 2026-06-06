@@ -13,7 +13,7 @@ opts.runs = 10;
 opts.verbose = false;
 
 scenarioNames = {'small', 'medium', 'dense', 'large'};
-algorithms = {'ACO', 'GA', 'PSO', 'DE', 'GWO', 'WOA', 'CPO', 'DBO', 'AE', 'HCRS_AE', 'CCEA_AE', 'IACAE'};
+algorithms = {'GA', 'PSO', 'GWO', 'WOA', 'CPO', 'DBO', 'IACO_2OPT', 'AE', 'IACAE'};
 
 mainResults = runMainComparison(scenarioNames, algorithms, opts);
 save(fullfile('results', 'main_comparison.mat'), 'mainResults');

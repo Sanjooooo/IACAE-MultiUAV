@@ -27,7 +27,9 @@ for t = 1:T
     tau = t / T;
     switch upper(name)
         case 'ACO'
-            Xnew = acoStep(X, fit, scenario, lb, ub, tau);
+            Xnew = acoStep(X, fit, scenario, lb, ub, tau, false);
+        case 'IACO_2OPT'
+            Xnew = acoStep(X, fit, scenario, lb, ub, tau, true);
         case 'GA'
             Xnew = gaStep(X, fit, lb, ub, tau);
         case 'PSO'
@@ -73,7 +75,7 @@ best.cost = bestCost;
 best.metrics = evaluateSolution(bestX, scenario);
 end
 
-function Xnew = acoStep(X, fit, scenario, lb, ub, tau)
+function Xnew = acoStep(X, fit, scenario, lb, ub, tau, useTwoOpt)
 [N, D] = size(X);
 n = scenario.nTasks;
 k = scenario.nUav;
@@ -112,8 +114,48 @@ for i = 1:N
         mask = rand(1, D) < 0.08;
         child(mask) = rand(1, sum(mask));
     end
+    if useTwoOpt
+        child = twoOptRandomKey(child, scenario);
+    end
     Xnew(i, :) = min(max(child, lb), ub);
 end
+end
+
+function x = twoOptRandomKey(x, scenario)
+n = scenario.nTasks;
+routes = decodeSolution(x, scenario);
+for u = 1:scenario.nUav
+    route = routes{u};
+    if numel(route) < 4
+        continue;
+    end
+    bestRoute = route;
+    bestLen = routeLength(route, scenario.depots(u, :), scenario.tasks);
+    for trial = 1:6
+        ij = sort(randperm(numel(route), 2));
+        if ij(2) <= ij(1) + 1
+            continue;
+        end
+        cand = route;
+        cand(ij(1):ij(2)) = cand(ij(2):-1:ij(1));
+        candLen = routeLength(cand, scenario.depots(u, :), scenario.tasks);
+        if candLen < bestLen
+            bestLen = candLen;
+            bestRoute = cand;
+        end
+    end
+    if ~isequal(bestRoute, route)
+        for pos = 1:numel(bestRoute)
+            x(n + bestRoute(pos)) = (pos - 0.5) / numel(bestRoute);
+        end
+    end
+end
+end
+
+function len = routeLength(route, depot, tasks)
+pts = [depot; tasks(route, :); depot];
+seg = diff(pts, 1, 1);
+len = sum(sqrt(sum(seg.^2, 2)));
 end
 
 function idx = roulette(prob)
