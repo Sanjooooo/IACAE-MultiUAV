@@ -43,7 +43,6 @@ Classical baselines:
 - GA
 - PSO
 - GWO
-- WOA
 
 Recent swarm/metaheuristic baselines:
 
@@ -53,13 +52,14 @@ Recent swarm/metaheuristic baselines:
 Improved non-AE baseline:
 
 - IACO_2OPT: improved ACO with elite pheromone construction and route-level 2-opt order refinement.
+- IGWO_OBL: improved GWO with opposition-based learning and elite perturbation.
 
 AE-family baselines:
 
 - AE
 - IACAE
 
-The CPO/DBO/IACO_2OPT baselines are lightweight implementations for fair code-level comparison in this framework. If the paper targets a journal with strict reproduction expectations, replace them with author-provided or exactly reproduced versions before final submission.
+The CPO/DBO/IACO_2OPT/IGWO_OBL baselines are lightweight implementations for fair code-level comparison in this framework. If the paper targets a journal with strict reproduction expectations, replace them with author-provided or exactly reproduced versions before final submission.
 
 ## Experiments
 

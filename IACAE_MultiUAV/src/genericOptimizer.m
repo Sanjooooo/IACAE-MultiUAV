@@ -38,6 +38,8 @@ for t = 1:T
             Xnew = deStep(X, fit, lb, ub, tau);
         case 'GWO'
             Xnew = gwoStep(X, fit, lb, ub, tau);
+        case 'IGWO_OBL'
+            Xnew = igwoOblStep(X, fit, lb, ub, tau);
         case 'WOA'
             Xnew = woaStep(X, bestX, lb, ub, tau);
         case 'AE'
@@ -232,6 +234,31 @@ a = 2 * (1 - tau);
 Xnew = zeros(N, D);
 for i = 1:N
     Xnew(i,:) = wolfPos(X(i,:), alpha, a) / 3 + wolfPos(X(i,:), beta, a) / 3 + wolfPos(X(i,:), delta, a) / 3;
+end
+Xnew = min(max(Xnew, lb), ub);
+end
+
+function Xnew = igwoOblStep(X, fit, lb, ub, tau)
+[N, D] = size(X);
+base = gwoStep(X, fit, lb, ub, tau);
+[~, ord] = sort(fit);
+alpha = X(ord(1), :);
+span = ub - lb;
+Xnew = base;
+
+% Opposition-based learning helps the improved GWO baseline retain global
+% coverage without adding a separate heavy local planner.
+opp = lb + ub - base;
+useOpp = rand(N, 1) < (0.35 * (1 - 0.5 * tau));
+Xnew(useOpp, :) = opp(useOpp, :);
+
+eliteNum = max(2, ceil(0.18 * N));
+for i = 1:N
+    if rand < 0.45
+        guide = X(ord(randi(eliteNum)), :);
+        perturb = 0.10 * (1 - tau) * randn(1, D) .* span;
+        Xnew(i, :) = 0.60 * Xnew(i, :) + 0.25 * guide + 0.15 * alpha + perturb;
+    end
 end
 Xnew = min(max(Xnew, lb), ub);
 end
